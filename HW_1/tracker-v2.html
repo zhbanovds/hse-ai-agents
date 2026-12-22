@@ -1,0 +1,931 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f6fa">
+  <title>Учебный трекер</title>
+
+  <style>
+    :root {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, sans-serif;
+      color: #202333;
+      background: #f5f6fa;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      padding: 40px 16px;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 28px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: -0.7px;
+    }
+
+    .header p {
+      margin: 0;
+      color: #74798b;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      min-width: 0;
+      padding: 18px;
+      background: #ffffff;
+      border: 1px solid #e9eaf0;
+      border-radius: 14px;
+    }
+
+    .stat-label {
+      display: block;
+      margin-bottom: 9px;
+      color: #74798b;
+      font-size: 13px;
+    }
+
+    .stat-value {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.7px;
+    }
+
+    .progress-card {
+      margin-bottom: 20px;
+      padding: 20px;
+      background: #ffffff;
+      border: 1px solid #e9eaf0;
+      border-radius: 14px;
+    }
+
+    .progress-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 13px;
+    }
+
+    .progress-heading strong {
+      font-size: 14px;
+    }
+
+    .progress-value {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      overflow: hidden;
+      background: #eceef4;
+      border-radius: 20px;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      background: #6558df;
+      border-radius: inherit;
+      transition: width 0.2s ease;
+    }
+
+    .section {
+      margin-bottom: 20px;
+      padding: 20px;
+      background: #ffffff;
+      border: 1px solid #e9eaf0;
+      border-radius: 14px;
+    }
+
+    .section-title {
+      margin: 0 0 17px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .form-group input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 44px;
+      padding: 0 12px;
+      color: #202333;
+      background: #ffffff;
+      border: 1px solid #dfe1e9;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: #6558df;
+      box-shadow: 0 0 0 3px rgba(101, 88, 223, 0.1);
+    }
+
+    .form-group input[aria-invalid="true"] {
+      border-color: #dc4444;
+    }
+
+    .error {
+      min-height: 0;
+      margin-top: 5px;
+      color: #c93636;
+      font-size: 12px;
+    }
+
+    .error:empty {
+      display: none;
+    }
+
+    .primary-button {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 16px;
+      color: #ffffff;
+      background: #6558df;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+
+    .primary-button:hover {
+      background: #5548cb;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .filter-button {
+      min-height: 36px;
+      padding: 7px 13px;
+      color: #686d7e;
+      background: #f4f5f9;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .filter-button.active {
+      color: #574bd0;
+      background: #eeecff;
+      border-color: #dcd8ff;
+      font-weight: 600;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid #e9eaf0;
+      border-radius: 10px;
+    }
+
+    .task-checkbox {
+      flex: 0 0 20px;
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: #6558df;
+      cursor: pointer;
+    }
+
+    .task-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      overflow-wrap: anywhere;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .task-title.done {
+      color: #969aaa;
+      text-decoration: line-through;
+    }
+
+    .task-hours {
+      margin-top: 5px;
+      color: #85899a;
+      font-size: 12px;
+    }
+
+    .delete-button {
+      flex: 0 0 auto;
+      min-height: 34px;
+      padding: 6px 10px;
+      color: #c93636;
+      background: #fff2f2;
+      border: none;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+
+    .delete-button:hover {
+      background: #ffe5e5;
+    }
+
+    .empty-state {
+      padding: 24px 12px;
+      color: #85899a;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .storage-message {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      color: #76571c;
+      background: #fff7e5;
+      border: 1px solid #f0dfb5;
+      border-radius: 9px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .storage-message.visible {
+      display: block;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 25px 12px;
+      }
+
+      .header h1 {
+        font-size: 24px;
+      }
+
+      .stat-card {
+        padding: 14px;
+      }
+
+      .stat-value {
+        font-size: 23px;
+      }
+
+      .section,
+      .progress-card {
+        padding: 16px;
+      }
+
+      .task {
+        gap: 9px;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+
+    <header class="header">
+      <h1>Учебный трекер</h1>
+      <p>Планируй задачи и отслеживай прогресс за неделю.</p>
+    </header>
+
+    <div
+      id="storageMessage"
+      class="storage-message"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+    <section class="stats" aria-label="Общая статистика">
+      <div class="stat-card">
+        <span class="stat-label">Всего запланировано</span>
+        <div class="stat-value">
+          <span id="totalHours">8</span> ч
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label">Выполнено</span>
+        <div class="stat-value">
+          <span id="completedHours">2</span> ч
+        </div>
+      </div>
+    </section>
+
+    <section class="progress-card" aria-label="Прогресс выполнения">
+      <div class="progress-heading">
+        <strong>Общий прогресс</strong>
+        <span id="progressValue" class="progress-value">25%</span>
+      </div>
+
+      <div
+        class="progress-track"
+        role="progressbar"
+        aria-label="Процент выполнения задач"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="25"
+        id="progressBar"
+      >
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Новая задача</h2>
+
+      <form id="taskForm" novalidate>
+        <div class="form-group">
+          <label for="taskTitle">Название задачи</label>
+          <input
+            id="taskTitle"
+            name="title"
+            type="text"
+            placeholder="Например, изучение Python"
+            autocomplete="off"
+            aria-describedby="titleError"
+          >
+          <div id="titleError" class="error" role="alert"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="taskHours">Количество часов (0,5–24)</label>
+          <input
+            id="taskHours"
+            name="hours"
+            type="number"
+            min="0.5"
+            max="24"
+            step="0.5"
+            placeholder="Например, 2"
+            inputmode="decimal"
+            aria-describedby="hoursError"
+          >
+          <div id="hoursError" class="error" role="alert"></div>
+        </div>
+
+        <button type="submit" class="primary-button">
+          Добавить задачу
+        </button>
+      </form>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Мои задачи</h2>
+
+      <div class="filters" aria-label="Фильтр задач">
+        <button
+          type="button"
+          class="filter-button active"
+          data-filter="all"
+          aria-pressed="true"
+        >
+          Все
+        </button>
+
+        <button
+          type="button"
+          class="filter-button"
+          data-filter="active"
+          aria-pressed="false"
+        >
+          Активные
+        </button>
+
+        <button
+          type="button"
+          class="filter-button"
+          data-filter="done"
+          aria-pressed="false"
+        >
+          Готовые
+        </button>
+      </div>
+
+      <div id="taskList" class="task-list"></div>
+    </section>
+
+  </main>
+
+  <script>
+    "use strict";
+
+    // -----------------------------
+    // 1. Константы и начальные данные
+    // -----------------------------
+
+    const STORAGE_KEY = "studyTrackerTasks";
+
+    const INITIAL_TASKS = [
+      {
+        id: "1",
+        title: "Чтение",
+        hours: 2,
+        done: true
+      },
+      {
+        id: "2",
+        title: "Практика",
+        hours: 4,
+        done: false
+      },
+      {
+        id: "3",
+        title: "Повторение",
+        hours: 2,
+        done: false
+      }
+    ];
+
+    // -----------------------------
+    // 2. Состояние приложения
+    // -----------------------------
+
+    let tasks = INITIAL_TASKS.map(task => ({ ...task }));
+
+    let currentFilter = "all";
+
+    let storageAvailable = false;
+
+    // -----------------------------
+    // 3. Получение элементов DOM
+    // -----------------------------
+
+    const taskForm = document.getElementById("taskForm");
+
+    const taskTitleInput = document.getElementById("taskTitle");
+    const taskHoursInput = document.getElementById("taskHours");
+
+    const titleError = document.getElementById("titleError");
+    const hoursError = document.getElementById("hoursError");
+
+    const taskList = document.getElementById("taskList");
+
+    const totalHoursElement = document.getElementById("totalHours");
+    const completedHoursElement = document.getElementById("completedHours");
+
+    const progressValueElement = document.getElementById("progressValue");
+    const progressFillElement = document.getElementById("progressFill");
+    const progressBarElement = document.getElementById("progressBar");
+
+    const storageMessage = document.getElementById("storageMessage");
+
+    const filterButtons = document.querySelectorAll("[data-filter]");
+
+    // -----------------------------
+    // 4. Работа с localStorage
+    // -----------------------------
+
+    function setStorageMessage(message) {
+      storageMessage.textContent = message;
+      storageMessage.classList.add("visible");
+    }
+
+    function disableStorage() {
+      storageAvailable = false;
+
+      setStorageMessage(
+        "Постоянное сохранение недоступно. " +
+        "Задачи будут храниться только до закрытия страницы."
+      );
+    }
+
+    function initializeStorage() {
+      try {
+        const savedData = localStorage.getItem(STORAGE_KEY);
+
+        storageAvailable = true;
+
+        if (savedData !== null) {
+          const parsedData = JSON.parse(savedData);
+
+          if (
+            !Array.isArray(parsedData) ||
+            !parsedData.every(isValidTask)
+          ) {
+            throw new Error("Некорректные сохранённые данные");
+          }
+
+          tasks = parsedData;
+        }
+      } catch (error) {
+        disableStorage();
+        tasks = INITIAL_TASKS.map(task => ({ ...task }));
+      }
+    }
+
+    function isValidTask(task) {
+      return (
+        task !== null &&
+        typeof task === "object" &&
+        typeof task.id === "string" &&
+        typeof task.title === "string" &&
+        task.title.trim().length > 0 &&
+        typeof task.hours === "number" &&
+        Number.isFinite(task.hours) &&
+        task.hours >= 0.5 &&
+        task.hours <= 24 &&
+        Number.isInteger(task.hours * 2) &&
+        typeof task.done === "boolean"
+      );
+    }
+
+    function saveTasks() {
+      if (!storageAvailable) {
+        return;
+      }
+
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(tasks)
+        );
+      } catch (error) {
+        disableStorage();
+      }
+    }
+
+    // -----------------------------
+    // 5. Валидация формы
+    // -----------------------------
+
+    function validateTitle(value) {
+      if (!value.trim()) {
+        return "Введите название задачи.";
+      }
+
+      return "";
+    }
+
+    function validateHours(value) {
+      if (value.trim() === "") {
+        return "Введите количество часов.";
+      }
+
+      const hours = Number(value);
+
+      if (!Number.isFinite(hours)) {
+        return "Введите корректное число.";
+      }
+
+      if (hours < 0.5 || hours > 24) {
+        return "Количество часов должно быть от 0,5 до 24.";
+      }
+
+      if (!Number.isInteger(hours * 2)) {
+        return "Допустимый шаг составляет 0,5 часа.";
+      }
+
+      return "";
+    }
+
+    function showValidationErrors() {
+      const titleMessage = validateTitle(taskTitleInput.value);
+      const hoursMessage = validateHours(taskHoursInput.value);
+
+      titleError.textContent = titleMessage;
+      hoursError.textContent = hoursMessage;
+
+      taskTitleInput.setAttribute(
+        "aria-invalid",
+        String(Boolean(titleMessage))
+      );
+
+      taskHoursInput.setAttribute(
+        "aria-invalid",
+        String(Boolean(hoursMessage))
+      );
+
+      return !titleMessage && !hoursMessage;
+    }
+
+    function clearValidationErrors() {
+      titleError.textContent = "";
+      hoursError.textContent = "";
+
+      taskTitleInput.setAttribute("aria-invalid", "false");
+      taskHoursInput.setAttribute("aria-invalid", "false");
+    }
+
+    // -----------------------------
+    // 6. Добавление задачи
+    // -----------------------------
+
+    taskForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      if (!showValidationErrors()) {
+        return;
+      }
+
+      const newTask = {
+        id: createTaskId(),
+        title: taskTitleInput.value.trim(),
+        hours: Number(taskHoursInput.value),
+        done: false
+      };
+
+      tasks.push(newTask);
+
+      taskForm.reset();
+      clearValidationErrors();
+
+      saveTasks();
+      render();
+    });
+
+    function createTaskId() {
+      let id;
+
+      do {
+        id = (
+          Date.now().toString(36) +
+          Math.random().toString(36).slice(2)
+        );
+      } while (tasks.some(task => task.id === id));
+
+      return id;
+    }
+
+    // -----------------------------
+    // 7. Удаление задачи
+    // -----------------------------
+
+    function deleteTask(id) {
+      tasks = tasks.filter(task => task.id !== id);
+
+      saveTasks();
+      render();
+    }
+
+    // -----------------------------
+    // 8. Переключение done
+    // -----------------------------
+
+    function toggleTask(id) {
+      const task = tasks.find(task => task.id === id);
+
+      if (!task) {
+        return;
+      }
+
+      task.done = !task.done;
+
+      saveTasks();
+      render();
+    }
+
+    // -----------------------------
+    // 9. Фильтрация
+    // -----------------------------
+
+    function getVisibleTasks() {
+      switch (currentFilter) {
+        case "active":
+          return tasks.filter(task => !task.done);
+
+        case "done":
+          return tasks.filter(task => task.done);
+
+        default:
+          return tasks;
+      }
+    }
+
+    filterButtons.forEach(button => {
+      button.addEventListener("click", function () {
+        currentFilter = button.dataset.filter;
+
+        updateFilterButtons();
+        renderTaskList();
+      });
+    });
+
+    function updateFilterButtons() {
+      filterButtons.forEach(button => {
+        const isActive =
+          button.dataset.filter === currentFilter;
+
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+      });
+    }
+
+    // -----------------------------
+    // 10. Расчёт статистики
+    // -----------------------------
+
+    function calculateStatistics() {
+      const totalHours = tasks.reduce(
+        (sum, task) => sum + task.hours,
+        0
+      );
+
+      const completedHours = tasks.reduce(
+        (sum, task) => {
+          return task.done ? sum + task.hours : sum;
+        },
+        0
+      );
+
+      const progress = totalHours === 0
+        ? 0
+        : Math.round(100 * completedHours / totalHours);
+
+      return {
+        totalHours,
+        completedHours,
+        progress
+      };
+    }
+
+    function formatHours(value) {
+      return Number.isInteger(value)
+        ? String(value)
+        : value.toLocaleString("ru-RU");
+    }
+
+    function renderStatistics() {
+      const stats = calculateStatistics();
+
+      totalHoursElement.textContent =
+        formatHours(stats.totalHours);
+
+      completedHoursElement.textContent =
+        formatHours(stats.completedHours);
+
+      progressValueElement.textContent =
+        stats.progress + "%";
+
+      progressFillElement.style.width =
+        stats.progress + "%";
+
+      progressBarElement.setAttribute(
+        "aria-valuenow",
+        String(stats.progress)
+      );
+    }
+
+    // -----------------------------
+    // 11. Отображение списка
+    // -----------------------------
+
+    function renderTaskList() {
+      taskList.replaceChildren();
+
+      const visibleTasks = getVisibleTasks();
+
+      if (visibleTasks.length === 0) {
+        const emptyMessage = document.createElement("div");
+
+        emptyMessage.className = "empty-state";
+        emptyMessage.textContent = tasks.length === 0
+          ? "Пока нет задач. Добавьте первую задачу."
+          : "В этом фильтре пока нет задач.";
+
+        taskList.appendChild(emptyMessage);
+
+        return;
+      }
+
+      visibleTasks.forEach(task => {
+        const taskElement = document.createElement("div");
+        taskElement.className = "task";
+
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.className = "task-checkbox";
+        checkbox.checked = task.done;
+        checkbox.setAttribute(
+          "aria-label",
+          "Отметить задачу «" + task.title + "» готовой"
+        );
+
+        checkbox.addEventListener("change", function () {
+          toggleTask(task.id);
+        });
+
+        const info = document.createElement("div");
+        info.className = "task-info";
+
+        const title = document.createElement("div");
+
+        title.className = task.done
+          ? "task-title done"
+          : "task-title";
+
+        title.textContent = task.title;
+
+        const hours = document.createElement("div");
+
+        hours.className = "task-hours";
+        hours.textContent = formatHours(task.hours) + " ч";
+
+        info.append(title, hours);
+
+        const deleteButton = document.createElement("button");
+
+        deleteButton.type = "button";
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "Удалить";
+        deleteButton.setAttribute(
+          "aria-label",
+          "Удалить задачу «" + task.title + "»"
+        );
+
+        deleteButton.addEventListener("click", function () {
+          deleteTask(task.id);
+        });
+
+        taskElement.append(
+          checkbox,
+          info,
+          deleteButton
+        );
+
+        taskList.appendChild(taskElement);
+      });
+    }
+
+    // -----------------------------
+    // 12. Общий рендер
+    // -----------------------------
+
+    function render() {
+      renderStatistics();
+      renderTaskList();
+      updateFilterButtons();
+    }
+
+    // -----------------------------
+    // 13. Запуск приложения
+    // -----------------------------
+
+    initializeStorage();
+    render();
+
+  </script>
+</body>
+</html>
